@@ -1,0 +1,211 @@
+
+<style>
+*{box-sizing:border-box}
+.road{padding:1rem 0}
+.phases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.ph-btn{font-size:12px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s;font-family:var(--font-sans)}
+.ph-btn:hover{background:var(--color-background-secondary)}
+.ph-btn.active{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.ph-btn.done{background:#EAF3DE;color:#27500A;border-color:#97C459}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.2rem 1.4rem}
+.panel-head{display:flex;align-items:center;gap:10px;margin-bottom:1rem}
+.ph-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0}
+.ph-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.ph-sub{font-size:12px;color:var(--color-text-secondary);margin-top:1px}
+.tasks{display:flex;flex-direction:column;gap:6px}
+.task{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:var(--border-radius-md);background:var(--color-background-secondary);cursor:pointer;transition:background .12s}
+.task:hover{background:var(--color-background-tertiary)}
+.task.checked{background:#EAF3DE}
+.cb{width:16px;height:16px;border:0.5px solid var(--color-border-primary);border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task.checked .cb{background:#639922;border-color:#639922}
+.ck{width:9px;height:6px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translateY(-1px);display:none}
+.task.checked .ck{display:block}
+.t-text{font-size:13px;color:var(--color-text-primary);line-height:1.45}
+.t-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.task.checked .t-text{color:var(--color-text-secondary)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:1rem}
+.nav button{font-size:13px;padding:6px 16px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;font-family:var(--font-sans)}
+.nav button:disabled{opacity:0.35;cursor:not-allowed}
+.nav button:not(:disabled):hover{background:var(--color-background-secondary)}
+.prog-bar{height:4px;background:var(--color-background-secondary);border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.prog-fill{height:100%;background:#378ADD;border-radius:2px;transition:width .3s}
+.prog-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px}
+.tip-box{margin-top:10px;padding:8px 12px;border-left:2px solid #378ADD;border-radius:0;background:var(--color-background-secondary);font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+</style>
+
+<h2 class="sr-only">Layihə planlaması — başdan sona yol xəritəsi</h2>
+
+<div class="road">
+  <div class="phases" id="phases"></div>
+  <div class="prog-label" id="prog-label">0 / 0 tamamlandı</div>
+  <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="panel">
+    <div class="panel-head">
+      <div class="ph-num" id="ph-num"></div>
+      <div><div class="ph-title" id="ph-title"></div><div class="ph-sub" id="ph-sub"></div></div>
+    </div>
+    <div class="tasks" id="tasks"></div>
+    <div class="tip-box" id="tip-box"></div>
+    <div class="nav">
+      <button id="prev-btn" onclick="move(-1)">← Əvvəlki</button>
+      <span style="font-size:12px;color:var(--color-text-secondary)" id="step-label"></span>
+      <button id="next-btn" onclick="move(1)">Növbəti →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PHASES = [
+  {
+    title:"Layihə planlaması",
+    sub:"İdeyadan tələblərə qədər",
+    color:"#E6F1FB",tc:"#0C447C",
+    tip:"Bu mərhələni kağızda (və ya Notion/Obsidian-da) yazılı şəkildə saxla — müdafiədə sual gələndə hazır cavabın olsun.",
+    tasks:[
+      {t:"Layihənin məqsədini 2-3 cümlə ilə yaz",s:"Nə problem həll edir? Kim istifadə edəcək?"},
+      {t:"İstifadəçi rollarını müəyyən et",s:"Admin, işçi, menecer — kim nə görür?"},
+      {t:"Əsas funksionallıq siyahısı (MVP scope)",s:"Ən vacib 5-7 feature — ilk versiyada bunlar yetər"},
+      {t:"Sonradan əlavə ediləcək AI/ML hissəsini qeyd et",s:"Sadəcə planlaş, hazır yer saxla — kodda hələ yazmırıq"},
+      {t:"Vaxt cədvəli hazırla",s:"Neçə həftə var? Hər mərhələyə nə qədər vaxt?"},
+    ]
+  },
+  {
+    title:"Arxitektura & dizayn",
+    sub:"Struktur qərarları əvvəlcədən",
+    color:"#EEEDFE",tc:"#3C3489",
+    tip:"DB sxemini layihəyə başlamazdan öncə 80% düzgün etmək, ortada dəyişdirməkdən qat-qat asandır.",
+    tasks:[
+      {t:"Texnologiya stackini təsbit et",s:"FastAPI + React + PostgreSQL + SQLAlchemy"},
+      {t:"Verilənlər bazası sxemini çək (ERD)",s:"Cədvəllər, əlaqələr, primary/foreign keylər — draw.io və ya dbdiagram.io"},
+      {t:"API endpoint siyahısı hazırla",s:"GET /users, POST /attendance, PUT /employee/:id — hamısını əvvəlcədən planlaş"},
+      {t:"Səhifə/ekran siyahısı (wireframe)",s:"Login, Dashboard, Cədvəl, Hesabat — hər səhifəni kağızda eskiz et"},
+      {t:"Qovluq strukturunu planlaşdır",s:"backend/ frontend/ docs/ — ayrı-ayrı qovluqlar"},
+      {t:"Auth strategiyasını seç",s:"JWT token — FastAPI OAuth2PasswordBearer istifadə edəcəyik"},
+    ]
+  },
+  {
+    title:"GitHub & mühit qurulması",
+    sub:"Hər şeydən əvvəl repo",
+    color:"#EAF3DE",tc:"#27500A",
+    tip:"Commit tez-tez, kiçik parçalarda — 'final_son_v2' adlı fayl deyil, git history layihənin jurnalıdır.",
+    tasks:[
+      {t:"GitHub-da yeni repo yarat (public)",s:"README.md, .gitignore (Python+Node), MIT license ilə"},
+      {t:".gitignore faylını düzgün qur",s:"__pycache__/, .env, node_modules/, venv/ — bunlar repoya girməməlidir"},
+      {t:"Branch strategiyasını qur",s:"main (stable) + develop (aktiv iş) + feature/xxx branch-ları"},
+      {t:"Python virtual mühiti yarat",s:"python -m venv venv → source venv/bin/activate"},
+      {t:"requirements.txt hazırla",s:"fastapi, uvicorn, sqlalchemy, alembic, python-jose, passlib, psycopg2"},
+      {t:"React layihəsini yarat",s:"npm create vite@latest frontend -- --template react → axios, react-router-dom"},
+      {t:"İlk commit at",s:"'Initial project structure' — boş da olsa repo tarixçəsi başlasın"},
+    ]
+  },
+  {
+    title:"Backend — FastAPI",
+    sub:"API, verilənlər bazası, auth",
+    color:"#FAEEDA",tc:"#633806",
+    tip:"Alembic ilə migration işlət — DB-ni əl ilə dəyişmə. Hər dəyişiklik migration faylı kimi qalsın.",
+    tasks:[
+      {t:"Qovluq strukturunu yarat",s:"app/models/, app/routes/, app/schemas/, app/core/, app/db/"},
+      {t:"Database bağlantısını qur",s:"SQLAlchemy engine + session, PostgreSQL connection string .env-dən"},
+      {t:"Alembic ilə migration sistemi qur",s:"alembic init alembic → ilk migration → alembic upgrade head"},
+      {t:"Modelləri yaz (SQLAlchemy)",s:"User, Employee, AttendanceRecord, Department — cədvəl sxeminə görə"},
+      {t:"Pydantic sxemləri yaz",s:"Request/Response modelləri — UserCreate, UserResponse, TokenData"},
+      {t:"JWT auth sistemini qur",s:"login endpoint, token yaratma, get_current_user dependency"},
+      {t:"CRUD route-larını yaz",s:"Hər model üçün GET/POST/PUT/DELETE — router fayllarında"},
+      {t:"CORS middleware əlavə et",s:"React (localhost:5173) ilə danışmaq üçün"},
+      {t:"Swagger UI-da bütün endpoint-ləri yoxla",s:"localhost:8000/docs — hər route işliyirmi?"},
+    ]
+  },
+  {
+    title:"Frontend — React",
+    sub:"UI, səhifələr, API inteqrasiyası",
+    color:"#E1F5EE",tc:"#085041",
+    tip:"API call-larını ayrı bir /services/ qovluğuna yığ — komponentlər içinə axios.get yazmaq uzun müddətdə çətin olur.",
+    tasks:[
+      {t:"Qovluq strukturunu yarat",s:"src/pages/, src/components/, src/services/, src/context/"},
+      {t:"React Router qur",s:"Login, Dashboard, Employees, Attendance, Reports səhifələri"},
+      {t:"Axios instance yarat",s:"baseURL, token header interceptor — services/api.js"},
+      {t:"Auth context yaz",s:"useContext ilə login state, token saxlama, protected routes"},
+      {t:"Login səhifəsini yaz",s:"Form → API call → token saxla → dashboard-a yönləndir"},
+      {t:"Dashboard əsas layout-u yaz",s:"Sidebar, navbar, content area — component-lərlə"},
+      {t:"Əsas CRUD səhifələrini yaz",s:"Siyahı + əlavə/redaktə/silmə modal-ları"},
+      {t:"Qrafik/hesabat komponentini əlavə et",s:"Recharts ilə davamiyyət statistikası, aylıq qrafiklər"},
+      {t:"Responsive dizayn yoxla",s:"Mobil görünüşdə düzgün işliyirmi?"},
+    ]
+  },
+  {
+    title:"Test & debug",
+    sub:"Sınaq, düzəliş, yoxlama",
+    color:"#FAECE7",tc:"#712B13",
+    tip:"Müdafiədə mütləq demo edəcəksən — ən azı bir tam iş axışını (login → əməliyyat → hesabat) əvvəlcədən test et.",
+    tasks:[
+      {t:"Backend unit testlər (pytest)",s:"Əsas route-lar, auth funksiyaları — minimum 5-6 test"},
+      {t:"Postman / Swagger ilə API testlər",s:"Hər endpoint əl ilə yoxla — edge case-lər"},
+      {t:"Frontend-backend inteqrasiya testi",s:"Login axışı, CRUD əməliyyatları, token refresh"},
+      {t:"Xəta idarəetməsi yoxla",s:"404, 401, 500 — frontend düzgün xəbərdarlıq göstərirmi?"},
+      {t:"Yük testi (isteğe bağlı)",s:"locust ilə 50-100 paralel istifadəçi simulyasiyası"},
+      {t:"Brauzerlər arası yoxla",s:"Chrome, Firefox, Safari — kritik fərqlər varmı?"},
+    ]
+  },
+  {
+    title:"Deploy & dokumentasiya",
+    sub:"Yayımlama, sənədləşmə",
+    color:"#EEEDFE",tc:"#3C3489",
+    tip:"README-ni professor da oxuyacaq — layihənin nə olduğunu, necə işlədiyini, necə qurulduğunu aydın yaz.",
+    tasks:[
+      {t:"README.md-i tamamla",s:"Layihə haqqında, qurulum addımları, screenshot-lar, API doc linki"},
+      {t:"Environment variable-ları sənədləşdir",s:".env.example faylı — hansı dəyişənlər lazımdır"},
+      {t:"Backend deploy et",s:"Railway / Render / DigitalOcean — environment variable-ları qur"},
+      {t:"Frontend deploy et",s:"Vercel / Netlify — VITE_API_URL-i backend URL-ə yönləndir"},
+      {t:"PostgreSQL cloud DB qur",s:"Supabase (pulsuz) və ya Railway Postgres — connection string-i yenilə"},
+      {t:"Son demo video çək",s:"2-3 dəqiqəlik ekran yazısı — müdafiə üçün əla material"},
+      {t:"GitHub repo-nu son dəfə yoxla",s:"Bütün kodlar commit-lənib? .env repoda deyil?"},
+    ]
+  },
+];
+
+let cur = 0;
+const checked = PHASES.map(p => new Array(p.tasks.length).fill(false));
+
+function totalDone(){return checked.flat().filter(Boolean).length}
+function totalAll(){return checked.flat().length}
+
+function render(){
+  const p = PHASES[cur];
+  document.getElementById('ph-num').textContent = cur+1;
+  document.getElementById('ph-num').style.background = p.color;
+  document.getElementById('ph-num').style.color = p.tc;
+  document.getElementById('ph-title').textContent = p.title;
+  document.getElementById('ph-sub').textContent = p.sub;
+  document.getElementById('tip-box').textContent = '💡 '+p.tip;
+  document.getElementById('step-label').textContent = (cur+1)+' / '+PHASES.length;
+  document.getElementById('prev-btn').disabled = cur===0;
+  document.getElementById('next-btn').disabled = cur===PHASES.length-1;
+
+  const tEl = document.getElementById('tasks');
+  tEl.innerHTML = '';
+  p.tasks.forEach((task,i)=>{
+    const d = document.createElement('div');
+    d.className = 'task'+(checked[cur][i]?' checked':'');
+    d.onclick = ()=>{checked[cur][i]=!checked[cur][i];render();};
+    d.innerHTML = `<div class="cb"><div class="ck"></div></div><div><div class="t-text">${task.t}</div><div class="t-sub">${task.s}</div></div>`;
+    tEl.appendChild(d);
+  });
+
+  const ph = document.getElementById('phases');
+  ph.innerHTML = '';
+  PHASES.forEach((pp,i)=>{
+    const b = document.createElement('button');
+    b.className = 'ph-btn'+(i===cur?' active':checked[i].every(Boolean)?' done':'');
+    b.textContent = (i+1)+'. '+pp.title;
+    b.onclick = ()=>{cur=i;render();};
+    ph.appendChild(b);
+  });
+
+  const done = totalDone(), all = totalAll();
+  document.getElementById('prog-label').textContent = done+' / '+all+' tamamlandı ('+ Math.round(done/all*100)+'%)';
+  document.getElementById('prog-fill').style.width = Math.round(done/all*100)+'%';
+}
+
+function move(d){cur=Math.max(0,Math.min(PHASES.length-1,cur+d));render();}
+render();
+</script>
