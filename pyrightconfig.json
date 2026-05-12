@@ -1,0 +1,17 @@
+{
+    "venvPath": "c:\\Users\\Muhammadali\\Desktop\\Davamiyyet Sistemi\\backend",
+    "venv": "venv",
+    "pythonVersion": "3.13",
+    "pythonPlatform": "Windows",
+    "typeCheckingMode": "basic",
+    "executionEnvironments": [
+        {
+            "root": "backend",
+            "extraPaths": ["backend"]
+        }
+    ],
+    "reportGeneralTypeIssues": "none",
+    "reportAttributeAccessIssue": "none",
+    "reportCallIssue": "none",
+    "reportAssignmentType": "none"
+}
