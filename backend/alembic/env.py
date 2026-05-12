@@ -20,7 +20,8 @@ import os
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-from app.models.models import Base
+from app.db.database import Base
+from app.models import models  # noqa: F401 — bütün modellər yüklənsin
 from app.core.config import settings
 
 config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace('%', '%%'))
