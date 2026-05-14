@@ -224,3 +224,24 @@ a:hover {
   background-color: var(--danger-light);
   color: var(--danger-color);
 }
+
+/* Global Table Styles */
+th {
+  padding: 1rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.875rem;
+}
+td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.875rem;
+}
+tr:last-child td {
+  border-bottom: none;
+}
+tr:hover td {
+  background-color: var(--bg-tertiary);
+}
+

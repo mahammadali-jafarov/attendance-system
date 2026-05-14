@@ -139,32 +139,6 @@ const styles = {
   }
 };
 
-// Add global styles for table elements since CSS in JS for tables can be verbose
-const tableStyles = `
-  th {
-    padding: 1rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    border-bottom: 1px solid var(--border-color);
-    font-size: 0.875rem;
-  }
-  td {
-    padding: 1rem;
-    border-bottom: 1px solid var(--border-color);
-    font-size: 0.875rem;
-  }
-  tr:last-child td {
-    border-bottom: none;
-  }
-  tr:hover td {
-    background-color: var(--bg-tertiary);
-  }
-`;
 
-if (typeof document !== 'undefined') {
-  const styleEl = document.createElement('style');
-  styleEl.innerHTML = tableStyles;
-  document.head.appendChild(styleEl);
-}
 
 export default Employees;
