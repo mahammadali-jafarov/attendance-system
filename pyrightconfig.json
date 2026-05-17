@@ -1,6 +1,6 @@
 {
     "venvPath": "c:\\Users\\Muhammadali\\Desktop\\attendance_system\\backend",
-    "venv": "venv",
+    "venv": "env",
     "pythonVersion": "3.13",
     "pythonPlatform": "Windows",
     "typeCheckingMode": "basic",

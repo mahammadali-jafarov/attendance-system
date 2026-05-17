@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     WORK_START_HOUR: int = 9
     LATE_THRESHOLD_MINUTES: int = 10
+    SUPABASE_URL: str | None = None
+    SUPABASE_KEY: str | None = None
 
     class Config:
         env_file = ".env"
